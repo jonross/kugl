@@ -525,6 +525,7 @@ dependencies = [
     { name = "pyyaml" },
     { name = "sqlparse" },
     { name = "tabulate" },
+    { name = "tomli", marker = "python_full_version < '3.11'" },
 ]
 
 [package.dev-dependencies]
@@ -549,6 +550,7 @@ requires-dist = [
     { name = "pyyaml", specifier = ">=5.3,<=6.0.2" },
     { name = "sqlparse", specifier = ">=0.5.1,<=0.5.3" },
     { name = "tabulate", specifier = ">=0.8.7,<=0.9.0" },
+    { name = "tomli", marker = "python_full_version < '3.11'", specifier = ">=2.0.1,<=2.4.0" },
 ]
 
 [package.metadata.requires-dev]

@@ -6,6 +6,11 @@ from typing import Literal, Optional
 
 import yaml
 
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python 3.9 and 3.10
+    import tomli as tomllib
+
 from .age import Age
 from .debug import debugging
 from .misc import best_guess_parse, fail
@@ -18,8 +23,15 @@ class KPath(type(Path())):
     def is_world_writeable(self) -> bool:
         return self.stat().st_mode & 0o2 == 0o2
 
-    def parse(self, hint: Optional[Literal["json", "yaml"]] = None):
-        """Attempt to parse a file base on its extension or the supplied hint."""
+    def parse(self, hint: Optional[Literal["json", "yaml", "toml"]] = None):
+        """Parse a file based on its extension or the supplied hint."""
+        if hint == "toml" or (hint is None and self.suffix.lower() == ".toml"):
+            with self.open("rb") as stream:
+                try:
+                    return tomllib.load(stream)
+                except (tomllib.TOMLDecodeError, UnicodeDecodeError) as e:
+                    fail(f"invalid TOML in {self}: {e}", e)
+
         content = self.read_text()
         if hint == "json" or (hint is None and self.suffix == ".json"):
             return json.loads(content)

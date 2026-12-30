@@ -8,6 +8,7 @@ import sys
 
 import pytest
 
+from kugl.builtins.resources import FileResource
 from kugl.util import KuglError
 from ..testing import assert_query
 
@@ -47,6 +48,26 @@ def test_file_resource_valid(hr, test_home):
     config["resources"][0] = dict(name="people", file=str(path))
     hr.save(config)
     assert_query(hr.PEOPLE_QUERY, hr.PEOPLE_RESULT)
+
+
+def test_toml_file_resource(test_home):
+    path = test_home / "people.toml"
+    path.write_text('[[items]]\nname = "Zoë"\nage = 42\n', encoding="utf-8")
+    resource = FileResource(name="people", file=str(path))
+    assert resource.get_objects() == {"items": [{"name": "Zoë", "age": 42}]}
+
+
+def test_toml_parse_hint(test_home):
+    path = test_home / "data"
+    path.write_text("a = 1")
+    assert path.parse(hint="toml") == {"a": 1}
+
+
+def test_invalid_toml_file(test_home):
+    path = test_home / "broken.toml"
+    path.write_text("a = 1\na = 2")
+    with pytest.raises(KuglError, match=r"invalid TOML in .*broken\.toml"):
+        FileResource(name="broken", file=str(path)).get_objects()
 
 
 def test_stdin_resource(hr, monkeypatch):

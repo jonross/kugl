@@ -4,6 +4,7 @@ Unit tests for the 'folder' resource type
 
 import pytest
 
+from kugl.builtins.resources import FolderResource
 from kugl.util import KuglError, KPath, features_debugged
 from ..testing import assert_query
 
@@ -38,6 +39,16 @@ def test_no_files_match(hr, tmp_path):
     hr.save(config)
     with pytest.raises(KuglError, match="Glob .* in .*/empty produced no files"):
         assert_query(hr.PEOPLE_QUERY, None)
+
+
+def test_toml_folder_resource(tmp_path):
+    (tmp_path / "east.toml").write_text("[server]\nport = 8000")
+    resource = FolderResource(
+        name="servers", folder=tmp_path, glob="*.toml", match=r"(?P<region>\w+)\.toml"
+    )
+    assert resource.get_objects() == [
+        {"content": {"server": {"port": 8000}}, "match": {"region": "east"}}
+    ]
 
 
 def test_folder_content(hr, tmp_path, capsys):
