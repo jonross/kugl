@@ -11,7 +11,21 @@ import pytest
 from kugl.impl.config import Settings
 from kugl.impl.engine import CHECK, ALWAYS_UPDATE, NEVER_UPDATE
 from kugl.main import main1, parse_args
-from kugl.util import KuglError, Age, kugl_home
+from kugl.util import KuglError, Age, kugl_home, kugl_cache
+
+
+@pytest.mark.parametrize("age, expected", [(0, "0s"), (70, "1m10s")])
+def test_cache_age_notification(test_home, capsys, age, expected):
+    cached = (kugl_cache() / "kubernetes" / "nocontext").prep() / "default.nodes.json"
+    cached.write_text('{"items": []}')
+    cached.set_age(Age(age))
+    query = "select count(*) from nodes"
+
+    main1(["-c", query])
+    assert capsys.readouterr().err == f"(Data may be up to {expected} old.)\n"
+
+    main1(["-c", "-r", query])
+    assert capsys.readouterr().err == ""
 
 
 def test_enforce_cache_option(test_home):

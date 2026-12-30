@@ -123,7 +123,7 @@ class Engine:
             r.resource.handle_cli_options(self.args)
         refreshable, max_staleness = self.cache.advise_refresh(resource_refs, self.cache_flag)
         if not self.settings.reckless and max_staleness is not None:
-            print(f"(Data may be up to {max_staleness} seconds old.)", file=sys.stderr)
+            print(f"(Data may be up to {to_age(max_staleness)} old.)", file=sys.stderr)
             clock.CLOCK.sleep(0.5)
 
         # Retrieve resource data in parallel.  If actually fetching externally, update the cache;
