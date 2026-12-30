@@ -33,8 +33,12 @@ For an example, see the table built on ``aws ec2``
 File resources
 ~~~~~~~~~~~~~~
 
-Kugl can be used to query YAML data in a file. For instance, this will
-implement a bit of ``kubectl config get-contexts``.
+Kugl can query JSON, YAML and TOML files. Use a ``.toml`` extension for
+TOML files, both in ``file`` resources and in files matched by ``folder``
+resources. In a ``file`` resource, the default row source produces one row
+for each ``[[items]]`` table in the TOML file.
+
+Here is a YAML example that implements part of ``kubectl config get-contexts``.
 
 .. code:: yaml
 
